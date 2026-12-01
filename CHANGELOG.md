@@ -2,6 +2,15 @@
 
 本项目使用语义化版本。日期为发布日。
 
+## [未发布]
+
+### Claude Code 插件
+
+- 新增 `.claude-plugin/marketplace.json` 与 `plugins/fsops`：插件只注册 `fsops mcp` 并在 SessionStart 注入一行路由规则；不打包 skill，不默认 PreToolUse 接管。
+- 新增 `fsops hook session`：输出一行路由规则；`fsops hook claude` 保持原 PreToolUse 行为。
+- `fsops integrate --rules` 的规则块从约 2KB 收敛为一行；参数与错误恢复细节继续住在工具描述中。
+- 实测见 `docs/触达形态实测.md`：MCP + SessionStart 首次 9/9、0 次被拒；带 skill 的插件捆绑首次 9/9 但 token 更高，去掉 skill 后 8/9、0 失败。
+
 ## [0.11.4] - 2026-11-18
 
 本版按真实 Agent 对照（P1b，6 任务 × 3 次 × 2 侧）与实测误用修常驻成本与三类误导，不改工具名、参数集合与写入保护。

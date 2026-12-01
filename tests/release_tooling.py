@@ -39,6 +39,12 @@ def write_tree(root: Path, version: str = "0.5.0") -> None:
         json.dumps({"name": "@tokenis2023/fsops", "version": version}, indent=2) + "\n",
         encoding="utf-8",
     )
+    plugin = root / "plugins" / "fsops" / ".claude-plugin" / "plugin.json"
+    plugin.parent.mkdir(parents=True, exist_ok=True)
+    plugin.write_text(
+        json.dumps({"name": "fsops", "version": version}, indent=2) + "\n",
+        encoding="utf-8",
+    )
     (root / "CHANGELOG.md").write_text(
         "# 变更记录\n\n本项目使用语义化版本。\n\n"
         f"## [{version}] - 2026-11-07\n\n- 示例条目。\n",
@@ -103,11 +109,31 @@ with tempfile.TemporaryDirectory(prefix="fsops-release-test-") as tmp:
         encoding="utf-8",
     )
 
+    plugin = root / "plugins" / "fsops" / ".claude-plugin" / "plugin.json"
+    plugin.write_text(
+        json.dumps({"name": "fsops", "version": "0.4.9"}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    r = run(root, "check")
+    check(
+        "check 能报出插件 manifest 版本不一致",
+        r.returncode == 1 and "插件 manifest" in r.stdout,
+        r.stdout + r.stderr,
+    )
+    plugin.write_text(
+        json.dumps({"name": "fsops", "version": "0.5.0"}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
     r = run(root, "prepare", "v0.6.0", "--date", "2026-12-01")
     check("prepare 成功", r.returncode == 0, r.stdout + r.stderr)
     check("prepare 更新 Cargo.toml", 'version = "0.6.0"' in read(root / "Cargo.toml"))
     check("prepare 更新 Cargo.lock", 'name = "fsops"\nversion = "0.6.0"' in read(root / "Cargo.lock"))
     check("prepare 更新 package.json", '"version": "0.6.0"' in read(pkg))
+    check(
+        "prepare 更新插件 manifest",
+        '"version": "0.6.0"' in read(plugin),
+    )
     changelog = read(root / "CHANGELOG.md")
     check("prepare 插入 CHANGELOG 新段", "## [0.6.0] - 2026-12-01" in changelog)
     check("prepare 保留 CHANGELOG 旧段", "## [0.5.0] - 2026-11-07" in changelog)
