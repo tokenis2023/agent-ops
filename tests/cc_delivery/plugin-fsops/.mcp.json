@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fsops": {
+      "command": "__FSOPS_EXE__",
+      "args": ["mcp"]
+    }
+  }
+}
