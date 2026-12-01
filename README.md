@@ -142,6 +142,7 @@ node tests/dsh_plugin_smoke.mjs --exe target/debug/fsops.exe
 |---|---|
 | 双形态 | MCP stdio 服务 + Unix 风格 CLI |
 | DSH 插件 | 仓库根即标准 DSH bundle；插件管理里粘贴仓库地址即可安装 |
+| Claude Code 插件 | 仓库根 marketplace；插件 = MCP + SessionStart 一行规则，不含 skill |
 | 插件延迟 | 复用长驻 `fsops mcp` 会话，单次工具调用 **0.12–0.31ms**（`fs_stat` 0.12 / `fs_read` 0.31 / `fs_grep` 1.6）；一次性 spawn 约 34ms。IPC 地板 `ping` 约 44µs |
 | 单文件分发 | Rust 编译的独立 Windows 可执行文件，无 Node/Python 运行时依赖 |
 | 文本编码 | UTF-8 / BOM / GBK / GB18030 / UTF-16 自动识别并原编码写回 |
@@ -187,6 +188,22 @@ node tests/dsh_plugin_smoke.mjs --exe target/debug/fsops.exe
 
 完整参数、输出和错误码见 **[工具参考](docs/工具参考.md)**。
 
+## Claude Code 插件
+
+仓库根同时是 Claude Code 插件市场。插件 `fsops` 只做两件事：
+
+- 注册 `fsops mcp` 的 9 个工具；
+- 在 SessionStart 注入一行路由规则（`fsops hook session`）。
+
+不打包 skill，也不默认安装 PreToolUse 接管。安装（要求 `fsops` 已在 PATH，安装脚本会处理）：
+
+```text
+/plugin marketplace add tokenis2023/agent-ops
+/plugin install fsops@agent-ops
+```
+
+实测（同模型 3 任务 × 3 次）：MCP + SessionStart 首次走 fsops 9/9、0 次被拒；去掉 skill 后 8/9、0 失败。需要每次强制生效时再跑 `fsops harden claude`；没有 MCP 的宿主可用 `fsops call` CLI 降级。完整数据见 [触达形态实测](docs/触达形态实测.md)。
+
 ## Agent 使用引导
 
 在项目根目录写入受管规则块：
@@ -201,7 +218,7 @@ fsops integrate --rules
 fsops integrate --rules --target all
 ```
 
-支持 `cursor`、`windsurf`、`cline`、`gemini`、`copilot`。规则块可重复执行，不会覆盖用户内容；用 `--remove` 移除，用 `--check` 检查版本。
+支持 `cursor`、`windsurf`、`cline`、`gemini`、`copilot`。规则块是**一行路由**（`文件读写、搜索、编辑优先使用 fsops…`）；参数与错误恢复细节留在工具描述里，避免每轮重复付费。规则块可重复执行，不会覆盖用户内容；用 `--remove` 移除，用 `--check` 检查版本。
 
 检查接入状态：
 

@@ -7,7 +7,7 @@
     python scripts/release.py v0.6.0               # 创建 GitHub Release 并上传资产
     python scripts/release.py v0.6.0 --exe X.exe   # 指定构建产物（例如标签 worktree 里的）
 
-`check` 校验：Cargo.toml / Cargo.lock / package.json / CHANGELOG 首段 /
+`check` 校验：Cargo.toml / Cargo.lock / package.json / 插件 manifest / CHANGELOG 首段 /
 工具参考自检示例 / 使用指南示例 / docs/releases/v<版本>.md 全部指向同一版本。
 凭据运行时通过 `git credential fill` 取得，不落盘、不打印。
 """
@@ -78,6 +78,12 @@ def check(root: Path) -> tuple[str, list[str]]:
     package = json.loads(read(root / "package.json"))
     if package.get("version") != version:
         problems.append(f"package.json 版本 {package.get('version')} ≠ {version}")
+
+    plugin_path = root / "plugins" / "fsops" / ".claude-plugin" / "plugin.json"
+    if plugin_path.exists():
+        manifest = json.loads(read(plugin_path))
+        if manifest.get("version") != version:
+            problems.append(f"插件 manifest 版本 {manifest.get('version')} ≠ {version}")
 
     changelog = read(root / "CHANGELOG.md")
     match = re.search(r"(?m)^## \[([0-9.]+)\]", changelog)
@@ -157,6 +163,16 @@ def prepare(root: Path, tag: str, date: str | None = None) -> str:
         r'("version": ")[0-9.]+(")', rf"\g<1>{version}\g<2>", read(package_path), count=1
     )
     package_path.write_text(package, encoding="utf-8", newline="\n")
+
+    plugin_path = root / "plugins" / "fsops" / ".claude-plugin" / "plugin.json"
+    if plugin_path.exists():
+        plugin = re.sub(
+            r'("version": ")[0-9.]+(")',
+            rf"\g<1>{version}\g<2>",
+            read(plugin_path),
+            count=1,
+        )
+        plugin_path.write_text(plugin, encoding="utf-8", newline="\n")
 
     lock_path = root / "Cargo.lock"
     lock = re.sub(
@@ -341,7 +357,7 @@ def main() -> None:
                     sys.exit(1)
                 print(
                     f"ok 版本一致 v{version}（Cargo.toml / Cargo.lock / package.json / "
-                    "CHANGELOG / 工具参考 / 使用指南 / 发布正文）"
+                    "插件 manifest / CHANGELOG / 工具参考 / 使用指南 / 发布正文）"
                 )
             elif cmd == "prepare":
                 print(prepare(root, args.tag, args.date))

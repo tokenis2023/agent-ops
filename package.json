@@ -17,6 +17,8 @@
   },
   "files": [
     "dsh",
+    "plugins",
+    ".claude-plugin",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",

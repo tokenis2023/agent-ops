@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agent-ops",
+  "description": "tokenis2023/agent-ops 的 Claude Code 插件市场：fsops 文件操作层。",
+  "owner": {
+    "name": "tokenis2023"
+  },
+  "plugins": [
+    {
+      "name": "fsops",
+      "description": "Windows 原生文件操作层：MCP fs_* 工具 + SessionStart 一行路由规则；不含 skill，可选 harden 强制接管。",
+      "source": "./plugins/fsops",
+      "category": "development",
+      "homepage": "https://github.com/tokenis2023/agent-ops"
+    }
+  ]
+}

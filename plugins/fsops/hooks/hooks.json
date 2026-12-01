@@ -1,0 +1,16 @@
+{
+  "description": "SessionStart 注入一行 fsops 路由规则；不需要 skill，也不默认 PreToolUse 接管。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "fsops hook session",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

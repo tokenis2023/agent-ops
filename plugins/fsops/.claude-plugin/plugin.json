@@ -1,0 +1,8 @@
+{
+  "name": "fsops",
+  "version": "0.11.4",
+  "description": "Windows 原生文件操作层：MCP fs_* 工具 + SessionStart 一行路由规则。",
+  "author": {
+    "name": "tokenis2023"
+  }
+}

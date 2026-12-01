@@ -18,8 +18,23 @@ const NON_TEXT_EXT: &[&str] = &[
     "webm", "mov",
 ];
 
+/// SessionStart 注入的规则；其他宿主沿用 PreToolUse 接管。
+fn hook_context(host: &str) -> Option<&'static str> {
+    if host == "session" {
+        Some(crate::adopt::SESSION_RULE)
+    } else {
+        None
+    }
+}
+
 pub fn hook(args: &[String]) -> i32 {
     let host = args.first().map(String::as_str).unwrap_or("claude");
+    if let Some(rule) = hook_context(host) {
+        let mut sink = String::new();
+        let _ = std::io::stdin().read_to_string(&mut sink);
+        println!("{rule}");
+        return 0;
+    }
     if host != "claude" {
         eprintln!("fsops hook: 目前只支持 claude");
         return 2;
@@ -474,6 +489,15 @@ mod tests {
 
     fn input(tool: &str, path: &str) -> Value {
         json!({"tool_name": tool, "tool_input": {"file_path": path}})
+    }
+
+    #[test]
+    fn session_hook_返回一行规则() {
+        let rule = hook_context("session").expect("session 应输出规则");
+        assert!(rule.contains("优先使用 fsops"), "{rule}");
+        assert!(!rule.contains('\n'), "规则应保持一行: {rule}");
+        assert!(hook_context("claude").is_none());
+        assert!(hook_context("other").is_none());
     }
 
     #[test]
