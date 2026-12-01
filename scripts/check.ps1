@@ -110,6 +110,7 @@ try {
         else {
             Write-Host 'skip  DSH 插件冒烟（未找到 node）' -ForegroundColor Yellow
         }
+        Invoke-Step 'Claude Code 插件冒烟' 'python tests/plugin_smoke.py --exe target/debug/fsops.exe'
     }
 
     Write-Host '=== 全部通过 ===' -ForegroundColor Green
