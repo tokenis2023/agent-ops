@@ -42,6 +42,22 @@ PROJECT_ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import agent_bench as ab  # noqa: E402
 
+
+# rule-file 会把 CLAUDE.md 写进 fixture 根目录；校验时排除 harness 文件，
+# 否则 R01 的“14 个文件”断言会把规则文件也算进去。
+_HARNESS_FILES = {"CLAUDE.md"}
+_original_snapshot = ab.snapshot
+
+def _snapshot_without_harness(root: Path) -> dict:
+    data = _original_snapshot(root)
+    return {
+        name: digest
+        for name, digest in data.items()
+        if name not in _HARNESS_FILES and not name.startswith(".claude/")
+    }
+
+ab.snapshot = _snapshot_without_harness
+
 CLAUDE = shutil.which("claude") or "claude"
 MODEL = os.environ.get("CC_DELIVERY_MODEL", "auto/deepseek-v4.1-flash")
 API_BASE = os.environ.get("CC_DELIVERY_API", "http://127.0.0.1:3425")
@@ -107,7 +123,7 @@ def build_project(
     config = run_dir / "config"
     config.mkdir(parents=True, exist_ok=True)
 
-    kind = condition if condition not in ("rule", "hook") else base
+    kind = condition if condition not in ("rule", "hook", "rule-file") else base
     meta: dict = {
         "condition": condition,
         "kind": kind,
@@ -141,6 +157,12 @@ def build_project(
 
     if condition == "rule":
         meta["append_system_prompt"] = RULE_TEXT
+    elif condition == "rule-file":
+        # 写在 fixture 根目录，模拟 `fsops integrate --rules` 的实际位置；
+        # 校验快照会排除 CLAUDE.md。
+        work = run_dir / "work"
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "CLAUDE.md").write_text(RULE_TEXT + "\n", encoding="utf-8", newline="\n")
     elif condition == "hook":
         command = f'python "{hook_src}"'
         settings = {
