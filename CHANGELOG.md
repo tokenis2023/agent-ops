@@ -2,14 +2,31 @@
 
 本项目使用语义化版本。日期为发布日。
 
-## [未发布]
+## [0.11.5] - 2026-12-01
+
+本版把 Agent 触达形态的实测结论落成 Claude Code 插件，并把软规则块收敛为一行；不改工具名、参数集合与写入保护。
 
 ### Claude Code 插件
 
-- 新增 `.claude-plugin/marketplace.json` 与 `plugins/fsops`：插件只注册 `fsops mcp` 并在 SessionStart 注入一行路由规则；不打包 skill，不默认 PreToolUse 接管。
-- 新增 `fsops hook session`：输出一行路由规则；`fsops hook claude` 保持原 PreToolUse 行为。
-- `fsops integrate --rules` 的规则块从约 2KB 收敛为一行；参数与错误恢复细节继续住在工具描述中。
-- 实测见 `docs/触达形态实测.md`：MCP + SessionStart 首次 9/9、0 次被拒；带 skill 的插件捆绑首次 9/9 但 token 更高，去掉 skill 后 8/9、0 失败。
+- 新增 `.claude-plugin/marketplace.json` 与 `plugins/fsops/`：插件只注册 `fsops mcp`，并在 SessionStart 注入一行路由规则；不打包 skill，不默认安装 PreToolUse 接管。
+- 新增 `fsops hook session`：输出一行路由规则；`fsops hook claude` 的 PreToolUse 行为不变。插件依赖本版二进制，0.11.4 会在 SessionStart 报「目前只支持 claude」。
+- 插件默认组合实测：MCP + SessionStart 首次走 fsops 9/9、0 次被拒；带 skill 的捆绑首次 9/9 但 token 更高，去掉 skill 后 8/9、0 失败。
+
+### 一行软规则
+
+- `fsops integrate --rules` 的规则块从约 2KB 收敛为一行：`文件读写、搜索、编辑优先使用 fsops（MCP fs_* 或 fsops call）；仅图片/二进制回退内置工具。`
+- 参数与错误恢复细节继续住在工具描述与 `initialize` instructions 中，避免每轮重复付费。
+- 实测：真实项目 `CLAUDE.md` 首次 5/9；系统级注入 9/9；PreToolUse hook 仍作为可选强制，存在拒绝-重试税。
+
+### 发布与检查
+
+- `scripts/release.py check` 纳入 `plugins/fsops/.claude-plugin/plugin.json` 版本；`prepare` 会同步升版本。
+- 新增 `tests/plugin_smoke.py`，纳入 `check.ps1 full`：校验插件 manifest、SessionStart hook 命令与 `fsops hook session` 输出。
+- 新增 `tests/cc_delivery_bench.py`、`cc_delivery_analyze.py`、`cc_delivery_test.py` 与 `docs/触达形态实测.md`；`check.ps1 full` 12 步全绿。
+
+### 测试
+
+- 单测与 `check.ps1 full` 全绿；无 schema 字段、错误码与写入行为变更。
 
 ## [0.11.4] - 2026-11-18
 
