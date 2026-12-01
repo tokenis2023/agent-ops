@@ -138,6 +138,14 @@ class BuildProjectTest(unittest.TestCase):
             meta = cdb.build_project("rule", run, Path("fsops.exe"))
             self.assertIn("优先使用 fsops", meta["append_system_prompt"])
 
+    def test_rule_file_writes_project_claude_md(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td)
+            meta = cdb.build_project("rule-file", run, Path("fsops.exe"))
+            text = (run / "work" / "CLAUDE.md").read_text(encoding="utf-8")
+            self.assertIn("优先使用 fsops", text)
+            self.assertIsNone(meta["append_system_prompt"])
+
 
 class CommandTest(unittest.TestCase):
     def test_native_flags(self):
