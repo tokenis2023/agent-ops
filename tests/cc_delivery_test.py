@@ -155,6 +155,15 @@ class BuildProjectTest(unittest.TestCase):
             self.assertIn("inject_rule.py", command)
             self.assertIsNone(meta["append_system_prompt"])
 
+    def test_rule_session_noskill_removes_plugin_skills(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td)
+            meta = cdb.build_project("rule-session-noskill", run, Path("fsops.exe"), base="plugin")
+            plugin = Path(meta["plugin_root"])
+            self.assertFalse((plugin / "skills").exists())
+            cfg = json.loads((Path(meta["config_dir"]) / "settings.json").read_text(encoding="utf-8"))
+            self.assertIn("SessionStart", cfg["hooks"])
+
 
 class CommandTest(unittest.TestCase):
     def test_native_flags(self):
