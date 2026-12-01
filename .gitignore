@@ -7,3 +7,4 @@ __pycache__/
 *.pyc
 *.fsops-tmp-*
 tests/agent_bench_out/
+tests/cc_delivery_out/
