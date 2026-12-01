@@ -124,7 +124,7 @@ def build_project(
     config = run_dir / "config"
     config.mkdir(parents=True, exist_ok=True)
 
-    kind = condition if condition not in ("rule", "hook", "rule-file", "rule-session") else base
+    kind = condition if condition not in ("rule", "hook", "rule-file", "rule-session", "rule-session-noskill") else base
     meta: dict = {
         "condition": condition,
         "kind": kind,
@@ -164,7 +164,9 @@ def build_project(
         work = run_dir / "work"
         work.mkdir(parents=True, exist_ok=True)
         (work / "CLAUDE.md").write_text(RULE_TEXT + "\n", encoding="utf-8", newline="\n")
-    elif condition == "rule-session":
+    elif condition in ("rule-session", "rule-session-noskill"):
+        if condition == "rule-session-noskill" and meta.get("plugin_root"):
+            shutil.rmtree(Path(meta["plugin_root"]) / "skills", ignore_errors=True)
         command = f'python "{INJECT_SRC}"'
         settings = {
             "hooks": {
