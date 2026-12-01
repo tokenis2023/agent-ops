@@ -68,6 +68,7 @@ ASSETS = HERE / "cc_delivery"
 PLUGIN_SRC = ASSETS / "plugin-fsops"
 SKILL_SRC = ASSETS / "skill-only" / "SKILL.md"
 HOOK_SRC = ASSETS / "hooks" / "deny_native.py"
+INJECT_SRC = ASSETS / "hooks" / "inject_rule.py"
 
 RUN_TIMEOUT_S = 300
 RULE_TEXT = (
@@ -123,7 +124,7 @@ def build_project(
     config = run_dir / "config"
     config.mkdir(parents=True, exist_ok=True)
 
-    kind = condition if condition not in ("rule", "hook", "rule-file") else base
+    kind = condition if condition not in ("rule", "hook", "rule-file", "rule-session") else base
     meta: dict = {
         "condition": condition,
         "kind": kind,
@@ -163,6 +164,16 @@ def build_project(
         work = run_dir / "work"
         work.mkdir(parents=True, exist_ok=True)
         (work / "CLAUDE.md").write_text(RULE_TEXT + "\n", encoding="utf-8", newline="\n")
+    elif condition == "rule-session":
+        command = f'python "{INJECT_SRC}"'
+        settings = {
+            "hooks": {
+                "SessionStart": [
+                    {"hooks": [{"type": "command", "command": command, "timeout": 10}]}
+                ]
+            }
+        }
+        _write_json(config / "settings.json", settings)
     elif condition == "hook":
         command = f'python "{hook_src}"'
         settings = {
