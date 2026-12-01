@@ -146,6 +146,15 @@ class BuildProjectTest(unittest.TestCase):
             self.assertIn("优先使用 fsops", text)
             self.assertIsNone(meta["append_system_prompt"])
 
+    def test_rule_session_writes_session_hook(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td)
+            meta = cdb.build_project("rule-session", run, Path("fsops.exe"))
+            cfg = json.loads((Path(meta["config_dir"]) / "settings.json").read_text(encoding="utf-8"))
+            command = cfg["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+            self.assertIn("inject_rule.py", command)
+            self.assertIsNone(meta["append_system_prompt"])
+
 
 class CommandTest(unittest.TestCase):
     def test_native_flags(self):
