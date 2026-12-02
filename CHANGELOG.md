@@ -6,9 +6,10 @@
 
 本版把 Agent 触达形态的实测结论落成 Claude Code 插件，并把软规则块收敛为一行；不改工具名、参数集合与写入保护。
 
-### Claude Code 插件
+### Claude Code / Codex 插件
 
 - 新增 `.claude-plugin/marketplace.json` 与 `plugins/fsops/`：插件只注册 `fsops mcp`，并在 SessionStart 注入一行路由规则；不打包 skill，不默认安装 PreToolUse 接管。
+- 新增 `.agents/plugins/marketplace.json` 与 Codex 插件 manifest（`plugins/fsops/plugin.json`、`mcp.json`）：Codex 也能以插件形式安装同一套 MCP + SessionStart 规则；hooks 通过 `extensions.com.openai.hooks` 指向。云编排 ChatGPT Work 不支持插件 hooks。
 - 新增 `fsops hook session`：输出一行路由规则；`fsops hook claude` 的 PreToolUse 行为不变。插件依赖本版二进制，0.11.4 会在 SessionStart 报「目前只支持 claude」。
 - 插件默认组合实测：MCP + SessionStart 首次走 fsops 9/9、0 次被拒；带 skill 的捆绑首次 9/9 但 token 更高，去掉 skill 后 8/9、0 失败。
 
@@ -21,7 +22,7 @@
 ### 发布与检查
 
 - `scripts/release.py check` 纳入 `plugins/fsops/.claude-plugin/plugin.json` 版本；`prepare` 会同步升版本。
-- 新增 `tests/plugin_smoke.py`，纳入 `check.ps1 full`：校验插件 manifest、SessionStart hook 命令与 `fsops hook session` 输出。
+- `tests/plugin_smoke.py` 与 `tests/plugin_smoke.mjs` 校验双宿主 manifest、MCP、hooks 与 `fsops hook session` 输出，纳入 `check.ps1 full`。
 - 新增 `tests/cc_delivery_bench.py`、`cc_delivery_analyze.py`、`cc_delivery_test.py` 与 `docs/触达形态实测.md`；`check.ps1 full` 12 步全绿。
 
 ### 测试

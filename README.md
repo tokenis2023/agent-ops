@@ -143,6 +143,7 @@ node tests/dsh_plugin_smoke.mjs --exe target/debug/fsops.exe
 | 双形态 | MCP stdio 服务 + Unix 风格 CLI |
 | DSH 插件 | 仓库根即标准 DSH bundle；插件管理里粘贴仓库地址即可安装 |
 | Claude Code 插件 | 仓库根 marketplace；插件 = MCP + SessionStart 一行规则，不含 skill |
+| Codex 插件 | 仓库同时提供 `.agents/plugins/marketplace.json` + Codex 插件 manifest；同一插件家族，MCP + SessionStart 一行规则 |
 | 插件延迟 | 复用长驻 `fsops mcp` 会话，单次工具调用 **0.12–0.31ms**（`fs_stat` 0.12 / `fs_read` 0.31 / `fs_grep` 1.6）；一次性 spawn 约 34ms。IPC 地板 `ping` 约 44µs |
 | 单文件分发 | Rust 编译的独立 Windows 可执行文件，无 Node/Python 运行时依赖 |
 | 文本编码 | UTF-8 / BOM / GBK / GB18030 / UTF-16 自动识别并原编码写回 |
@@ -188,19 +189,34 @@ node tests/dsh_plugin_smoke.mjs --exe target/debug/fsops.exe
 
 完整参数、输出和错误码见 **[工具参考](docs/工具参考.md)**。
 
-## Claude Code 插件
+## 插件（Claude Code / Codex）
 
-仓库根同时是 Claude Code 插件市场。插件 `fsops` 只做两件事：
+仓库根同时提供 Claude Code 与 Codex 插件市场。两个宿主共用 plugins/fsops 的同一套组件：
 
 - 注册 `fsops mcp` 的 9 个工具；
 - 在 SessionStart 注入一行路由规则（`fsops hook session`）。
 
-不打包 skill，也不默认安装 PreToolUse 接管。安装（要求 `fsops` 已在 PATH，安装脚本会处理）：
+不打包 skill，也不默认安装 PreToolUse 接管。要求 `fsops` 已在 PATH（安装脚本会处理），且版本支持 `hook session`（v0.11.5+）。
+
+### Claude Code
 
 ```text
 /plugin marketplace add tokenis2023/agent-ops
 /plugin install fsops@agent-ops
 ```
+
+### Codex
+
+Codex 通过自己的 marketplace 清单安装同一插件目录（`.agents/plugins/marketplace.json`）：
+
+```text
+codex plugin marketplace add https://github.com/tokenis2023/agent-ops
+codex plugin add fsops@agent-ops
+```
+
+`agent-ops` 是 marketplace 名称（来自清单里的 `name`）。`codex plugin add` 接受 `PLUGIN@MARKETPLACE` 或 `PLUGIN --marketplace MARKETPLACE`。
+
+安装后启动新会话；Codex 的插件浏览器是 `/plugins`。Codex 插件 hooks 由 `plugin.json` 的 `extensions.com.openai.hooks` 指向 `hooks/hooks.json`；文档说明 hooks 在 Codex 桌面端手动安装的插件上可用，云编排的 ChatGPT Work 不支持。
 
 实测（同模型 3 任务 × 3 次）：MCP + SessionStart 首次走 fsops 9/9、0 次被拒；去掉 skill 后 8/9、0 失败。需要每次强制生效时再跑 `fsops harden claude`；没有 MCP 的宿主可用 `fsops call` CLI 降级。完整数据见 [触达形态实测](docs/触达形态实测.md)。
 

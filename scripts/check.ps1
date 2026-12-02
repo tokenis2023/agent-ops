@@ -106,11 +106,12 @@ try {
             Invoke-Step 'DSH 工具定义不漂移' 'node scripts/gen_dsh_specs.mjs --check --exe target/debug/fsops.exe'
             Invoke-Step '文档工具清单不漂移' 'node scripts/gen_docs_tools.mjs --check --exe target/debug/fsops.exe'
             Invoke-Step 'DSH 插件冒烟' 'node tests/dsh_plugin_smoke.mjs --exe target/debug/fsops.exe'
+            Invoke-Step '代码插件 manifest 冒烟' 'node tests/plugin_smoke.mjs'
         }
         else {
-            Write-Host 'skip  DSH 插件冒烟（未找到 node）' -ForegroundColor Yellow
+            Write-Host 'skip  Node 插件冒烟（未找到 node）' -ForegroundColor Yellow
         }
-        Invoke-Step 'Claude Code 插件冒烟' 'python tests/plugin_smoke.py --exe target/debug/fsops.exe'
+        Invoke-Step 'Claude Code 插件 hook 冒烟' 'python tests/plugin_smoke.py --exe target/debug/fsops.exe'
     }
 
     Write-Host '=== 全部通过 ===' -ForegroundColor Green
