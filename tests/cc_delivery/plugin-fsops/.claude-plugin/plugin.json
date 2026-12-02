@@ -1,4 +1,5 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fsops-delivery-probe",
   "version": "0.0.0",
   "description": "实验用 fsops 触达形态插件：MCP 执行 + 薄 skill 触发。不用于发布。",

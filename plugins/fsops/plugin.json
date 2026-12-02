@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fsops",
+  "version": "0.11.5",
+  "description": "Windows 原生文件操作层：MCP fs_* 工具 + SessionStart 一行路由规则。",
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json"
+    }
+  }
+}

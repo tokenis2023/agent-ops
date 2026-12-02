@@ -1,0 +1,20 @@
+{
+  "name": "agent-ops",
+  "interface": {
+    "displayName": "agent-ops"
+  },
+  "plugins": [
+    {
+      "name": "fsops",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fsops"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "NOT_REQUIRED"
+      },
+      "category": "Development"
+    }
+  ]
+}

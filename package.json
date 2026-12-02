@@ -19,6 +19,7 @@
     "dsh",
     "plugins",
     ".claude-plugin",
+    ".agents",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
